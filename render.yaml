@@ -1,0 +1,17 @@
+# Render Blueprint: one free web service.
+# The broker lives in memory inside this process, so the service runs ONE worker.
+services:
+  - type: web
+    name: group11-stock-pubsub
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: FEED_INTERVAL
+        value: "1.5"
