@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group 11 · Stock Market Updates</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">G11</span>
+    <div>
+      <h1>Stock Market Updates</h1>
+      <p>Publish-Subscribe · SENG 315 Homework III</p>
+    </div>
+  </div>
+  <div class="status">
+    <span id="feedPill" class="pill">feed …</span>
+    <span id="connPill" class="pill off">connecting…</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="market">Market</button>
+  <button class="tab" data-tab="alerts">Alerts <span id="alertBadge" class="badge hidden">0</span></button>
+  <button class="tab" data-tab="publisher">Publisher desk</button>
+  <button class="tab" data-tab="monitor">Broker monitor</button>
+</nav>
+
+<main>
+  <!-- MARKET (subscriber view) -->
+  <section id="tab-market" class="panel active">
+    <div class="grid2">
+      <aside class="card">
+        <h2>My subscriptions</h2>
+        <p class="hint">You only receive prices for topics you subscribe to.</p>
+        <h3>Sectors</h3>
+        <div id="sectorToggles" class="chips"></div>
+        <h3>Single stocks</h3>
+        <div id="symbolToggles" class="chips"></div>
+        <h3>Custom topic pattern</h3>
+        <form id="patternForm" class="row">
+          <input id="patternInput" placeholder="e.g. stocks.*.AAPL" autocomplete="off">
+          <button>Subscribe</button>
+        </form>
+        <p class="hint mono">* = one level · # = the rest · e.g. stocks.# </p>
+        <h3>Active patterns</h3>
+        <ul id="activePatterns" class="patterns"></ul>
+      </aside>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2>Live prices</h2>
+            <span class="hint" id="boardHint">Subscribe to a sector or a stock to start.</span>
+          </div>
+          <table class="board">
+            <thead><tr><th>Symbol</th><th>Name</th><th>Topic</th><th class="r">Price</th><th class="r">Change</th><th>Trend</th><th>Updated</th></tr></thead>
+            <tbody id="boardBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Received messages</h2><span class="hint" id="msgCount">0 messages</span></div>
+          <ul id="messageLog" class="log"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALERTS -->
+  <section id="tab-alerts" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>New price alert</h2>
+        <p class="hint">The alert service subscribes to all prices and publishes to your private topic <span class="mono" id="alertTopic">alerts.…</span> when a rule is crossed.</p>
+        <form id="alertForm" class="form">
+          <label>Stock <select id="alertSymbol"></select></label>
+          <label>When price is <select id="alertDirection"><option value="above">above</option><option value="below">below</option></select></label>
+          <label>Threshold <input id="alertThreshold" type="number" step="0.01" min="0.01"></label>
+          <button>Add alert</button>
+        </form>
+        <p id="alertError" class="error hidden"></p>
+        <h3>My rules</h3>
+        <ul id="ruleList" class="rules"></ul>
+      </div>
+      <div class="card">
+        <h2>Received alerts</h2>
+        <ul id="alertLog" class="log"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLISHER -->
+  <section id="tab-publisher" class="panel">
+    <div class="grid2">
+      <div class="card">
+        <h2>Analyst desk · publish a price</h2>
+        <p class="hint">A second publisher. It sends to the same topic as the feed; the broker delivers it to every matching subscriber.</p>
+        <form id="publishForm" class="form">
+          <label>Stock <select id="pubSymbol"></select></label>
+          <label>Price <input id="pubPrice" type="number" step="0.01"></label>
+          <button>Publish</button>
+        </form>
+        <p class="hint">Validation: price &gt; 0 and at most 20% away from the last price (circuit breaker).</p>
+        <pre id="publishResult" class="result hidden"></pre>
+      </div>
+      <div class="card">
+        <h2>Market feed publisher</h2>
+        <p class="hint">Simulated exchange. Every tick it publishes 2–5 new quotes.</p>
+        <div class="row">
+          <button id="feedToggle" class="secondary">Pause feed</button>
+          <label class="inline">Interval (s) <input id="feedInterval" type="number" step="0.5" min="0.5" max="10" value="1.5"></label>
+          <button id="feedApply" class="secondary">Apply</button>
+        </div>
+        <dl class="kv" id="feedInfo"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONITOR -->
+  <section id="tab-monitor" class="panel">
+    <div class="counters">
+      <div class="counter"><span id="cPublished">0</span>published</div>
+      <div class="counter"><span id="cDelivered">0</span>delivered</div>
+      <div class="counter"><span id="cDropped">0</span>dropped (slow subscriber)</div>
+      <div class="counter"><span id="cUnrouted">0</span>no subscriber</div>
+    </div>
+    <div class="grid2 wide">
+      <div class="card">
+        <h2>Subscribers registered at the broker</h2>
+        <table class="mini">
+          <thead><tr><th>Name</th><th>Kind</th><th>Patterns</th><th class="r">Delivered</th><th class="r">Dropped</th><th class="r">Queued</th></tr></thead>
+          <tbody id="subsBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Topics</h2>
+        <table class="mini"><thead><tr><th>Topic</th><th class="r">Messages</th></tr></thead><tbody id="topicsBody"></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Last messages routed by the broker</h2>
+      <table class="mini"><thead><tr><th>Seq</th><th>Topic</th><th>Publisher</th><th class="r">Receivers</th><th>Payload</th></tr></thead><tbody id="recentBody"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<div id="toasts"></div>
+<footer>Group 11 · Section 1 · <a href="/docs" target="_blank">API docs (Swagger)</a> · <a href="/api/broker/stats" target="_blank">broker stats JSON</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
