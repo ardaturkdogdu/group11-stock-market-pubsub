@@ -80,6 +80,9 @@ async def stream(websocket: WebSocket):
 
     async def handle_pattern(action, pattern):
         try:
+            if not isinstance(pattern, str) or not pattern:
+                raise InvalidTopic("Pattern must be a non-empty string.")
+
             if action == "subscribe":
                 if pattern not in sub.patterns and len(sub.patterns) >= MAX_PATTERNS:
                     raise InvalidTopic(f"At most {MAX_PATTERNS} subscriptions per client.")

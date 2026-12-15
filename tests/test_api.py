@@ -64,3 +64,37 @@ def test_alert_flow_end_to_end(client):
         frame = ws.receive_json()
         assert frame["message"]["topic"] == "alerts.tester3"
         assert frame["message"]["publisher"] == "alert-service"
+
+
+def test_websocket_rejects_invalid_subscribe_patterns(client):
+    with client.websocket_connect("/ws?client_id=tester4") as ws:
+        ws.receive_json()
+
+        for pattern in [123, [], {}, None, ""]:
+            ws.send_json({
+                "action": "subscribe",
+                "pattern": pattern
+            })
+            response = ws.receive_json()
+            assert response["type"] == "error"
+            assert response["code"] == "invalid_pattern"
+
+        ws.send_json({"action": "ping"})
+        assert ws.receive_json()["type"] == "pong"
+
+
+def test_websocket_rejects_invalid_unsubscribe_patterns(client):
+    with client.websocket_connect("/ws?client_id=tester5") as ws:
+        ws.receive_json()
+
+        for pattern in [123, [], {}, None, ""]:
+            ws.send_json({
+                "action": "unsubscribe",
+                "pattern": pattern
+            })
+            response = ws.receive_json()
+            assert response["type"] == "error"
+            assert response["code"] == "invalid_pattern"
+
+        ws.send_json({"action": "ping"})
+        assert ws.receive_json()["type"] == "pong"
