@@ -5,18 +5,19 @@
 # Then push with GitHub Desktop (or `git push`).
 #
 # Usage (run inside your cloned repository folder):
-#   bash /path/to/project/scripts/commit_part.sh <broker|publishers|api> /path/to/project
+#   bash /path/to/project/scripts/commit_part.sh <broker|publishers|api|analytics> /path/to/project
 #
 # Order (pull before running):
 #   1) broker      -> Arda    (broker core, app wiring, deployment)
 #   2) publishers  -> Moqbel  (market feed, analyst desk, history + alert subscribers)
 #   3) api         -> Mariya  (REST API, WebSocket gateway, user interface)
+#   4) analytics   -> Emir    (market analytics service, Signals tab)
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
 PART="${1:-}"; SRC="${2:-}"
 if [[ -z "$PART" || -z "$SRC" || ! -f "$SRC/app/main.py" ]]; then
-  echo "Usage: bash commit_part.sh <broker|publishers|api> /path/to/complete/project"; exit 1
+  echo "Usage: bash commit_part.sh <broker|publishers|api|analytics> /path/to/complete/project"; exit 1
 fi
 if [[ ! -d .git ]]; then echo "Run this inside your cloned repository (the folder with .git)"; exit 1; fi
 echo "Committing as: $(git config user.name) <$(git config user.email)>"
@@ -78,7 +79,23 @@ case "$PART" in
     step "docs: add README and architecture diagram" \
       README.md docs scripts
     ;;
-  *) echo "Unknown part '$PART' (use broker, publishers or api)"; exit 1 ;;
+  analytics)
+    step "feat(analytics): add indicator functions (SMA, volatility, trend)" \
+      app/analytics/indicators.py
+    step "feat(analytics): add analytics service that publishes crossover signals to signals.<sector>.<SYMBOL>" \
+      app/analytics/service.py app/analytics/__init__.py
+    step "feat(analytics): add read-only analytics endpoints" \
+      app/analytics/routes.py
+    step "feat(app): register analytics service as a broker subscriber" \
+      app/main.py
+    step "feat(ui): add Signals tab with signal subscriptions and indicator table" \
+      static/signals.js static/index.html static/app.js static/style.css
+    step "test(analytics): add indicator, crossover and endpoint tests" \
+      tests/test_analytics.py
+    step "docs: add analytics component to README, diagram and test results" \
+      README.md docs scripts
+    ;;
+  *) echo "Unknown part '$PART' (use broker, publishers, api or analytics)"; exit 1 ;;
 esac
 
 echo
