@@ -58,22 +58,25 @@
   <text x="1160" y="296" font-size="13" fill="#14804a" font-family="Menlo, monospace">stocks.tech.*  stocks.*.THYAO</text>
   <text x="1160" y="318" font-size="13" fill="#14804a" font-family="Menlo, monospace">+ alerts.&lt;client_id&gt;, market.status</text>
 
-  <rect x="1140" y="360" width="390" height="110" rx="12" fill="#eefaf2" stroke="#5cbf86" stroke-width="2"/>
-  <text x="1160" y="390" font-size="18" font-weight="700" fill="#172033">History Store</text>
-  <text x="1160" y="414" font-size="13" fill="#3a4256">subscribers/history.py · pattern stocks.#</text>
-  <text x="1160" y="440" font-size="14" fill="#3a4256">last 60 prices per stock → GET /api/history</text>
+  <rect x="1140" y="350" width="390" height="72" rx="12" fill="#eefaf2" stroke="#5cbf86" stroke-width="2"/>
+  <text x="1160" y="376" font-size="17" font-weight="700" fill="#172033">History Store</text>
+  <text x="1160" y="400" font-size="13" fill="#3a4256">history.py · stocks.# · last 60 prices → /api/history</text>
 
-  <rect x="1140" y="494" width="390" height="122" rx="12" fill="#eefaf2" stroke="#5cbf86" stroke-width="2"/>
-  <text x="1160" y="524" font-size="18" font-weight="700" fill="#172033">Alert Service</text>
-  <text x="1160" y="548" font-size="13" fill="#3a4256">subscribers/alerts.py · pattern stocks.#</text>
-  <text x="1160" y="574" font-size="14" fill="#3a4256">checks user rules ("AAPL above 200");</text>
-  <text x="1160" y="596" font-size="14" fill="#3a4256">on a cross it publishes to alerts.&lt;client_id&gt;</text>
+  <rect x="1140" y="432" width="390" height="84" rx="12" fill="#eefaf2" stroke="#5cbf86" stroke-width="2"/>
+  <text x="1160" y="458" font-size="17" font-weight="700" fill="#172033">Alert Service</text>
+  <text x="1160" y="480" font-size="13" fill="#3a4256">alerts.py · stocks.# · user rules ("AAPL above 200")</text>
+  <text x="1160" y="502" font-size="13" fill="#c76a00">publishes alerts.&lt;client_id&gt; on a cross</text>
+
+  <rect x="1140" y="526" width="390" height="94" rx="12" fill="#eefaf2" stroke="#5cbf86" stroke-width="2"/>
+  <text x="1160" y="552" font-size="17" font-weight="700" fill="#172033">Market Analytics</text>
+  <text x="1160" y="574" font-size="13" fill="#3a4256">analytics/service.py · stocks.# · SMA3, SMA8, volatility</text>
+  <text x="1160" y="596" font-size="13" fill="#c76a00">publishes signals.&lt;sector&gt;.&lt;SYMBOL&gt; on SMA cross</text>
 
   <!-- REST API box -->
   <rect x="330" y="640" width="1200" height="140" rx="12" fill="#ffffff" stroke="#c9d1e0"/>
   <text x="350" y="670" font-size="16" font-weight="700" fill="#172033">REST API  (api/routes.py)</text>
   <text x="350" y="696" font-size="13" fill="#3a4256" font-family="Menlo, monospace">GET /api/stocks · /api/topics · /api/history/{symbol} · /api/broker/stats · /api/broker/match · /api/health</text>
-  <text x="350" y="720" font-size="13" fill="#3a4256" font-family="Menlo, monospace">POST /api/publish · POST /api/feed (pause / interval) · GET|POST|DELETE /api/alerts</text>
+  <text x="350" y="720" font-size="13" fill="#3a4256" font-family="Menlo, monospace">POST /api/publish · POST /api/feed (pause / interval) · GET|POST|DELETE /api/alerts · GET /api/analytics</text>
   <text x="350" y="752" font-size="13" fill="#66708a">Reads state from the components; it never pushes prices itself. One JSON error format: {"error": {code, message, details}}</text>
 
   <!-- arrows: publishers -> broker -->
@@ -84,12 +87,14 @@
 
   <!-- broker -> subscribers -->
   <path d="M1060,280 L1136,266" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
-  <path d="M1060,410 L1136,415" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
-  <path d="M1060,520 L1136,540" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+  <path d="M1060,390 L1136,386" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+  <path d="M1060,460 L1136,470" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
+  <path d="M1060,530 L1136,556" stroke="#14804a" stroke-width="2.5" fill="none" marker-end="url(#ag)"/>
   <text x="1064" y="248" font-size="13" font-weight="700" fill="#14804a">deliver</text>
-  <!-- alert service publishes back -->
-  <path d="M1140,600 C1100,640 1080,640 1040,618" stroke="#c76a00" stroke-width="2.2" fill="none" stroke-dasharray="6 4" marker-end="url(#ao)"/>
-  <text x="1076" y="660" font-size="12" font-weight="700" fill="#c76a00">publishes alerts.*</text>
+  <!-- alert service and analytics publish back -->
+  <path d="M1140,500 C1110,520 1090,560 1062,575" stroke="#c76a00" stroke-width="2.2" fill="none" stroke-dasharray="6 4" marker-end="url(#ao)"/>
+  <path d="M1140,606 C1110,630 1080,630 1062,605" stroke="#c76a00" stroke-width="2.2" fill="none" stroke-dasharray="6 4" marker-end="url(#ao)"/>
+  <text x="1068" y="660" font-size="12" font-weight="700" fill="#c76a00">publish alerts.* / signals.*</text>
 
   <!-- browser -->
   <rect x="40" y="196" width="220" height="326" rx="14" fill="#ffffff" stroke="#2851e3" stroke-width="2"/>
@@ -98,7 +103,7 @@
   <text x="60" y="284" font-size="14" fill="#3a4256">• Market (live board)</text>
   <text x="60" y="308" font-size="14" fill="#3a4256">• Alerts</text>
   <text x="60" y="332" font-size="14" fill="#3a4256">• Publisher desk</text>
-  <text x="60" y="356" font-size="14" fill="#3a4256">• Broker monitor</text>
+  <text x="60" y="356" font-size="14" fill="#3a4256">• Signals · Broker monitor</text>
   <text x="60" y="392" font-size="13" fill="#2851e3" font-family="Menlo, monospace">WSS /ws:</text>
   <text x="60" y="412" font-size="12" fill="#2851e3" font-family="Menlo, monospace">subscribe / unsubscribe</text>
   <text x="60" y="430" font-size="12" fill="#2851e3" font-family="Menlo, monospace">← message frames</text>
@@ -108,7 +113,7 @@
 
   <!-- browser <-> gateway (WSS) : route above publishers -->
   <path d="M260,230 L280,230 L280,144 L1335,144 L1335,192" stroke="#2851e3" stroke-width="2.5" fill="none" marker-start="url(#ab)" marker-end="url(#ab)"/>
-  <text x="700" y="138" font-size="13" font-weight="700" fill="#2851e3">WebSocket (wss://…/ws) · subscribe frames ↑ · price / alert messages ↓</text>
+  <text x="700" y="138" font-size="13" font-weight="700" fill="#2851e3">WebSocket (wss://…/ws) · subscribe frames ↑ · price / alert / signal messages ↓</text>
   <!-- browser -> REST -->
   <path d="M150,522 L150,710 L326,710" stroke="#3a4256" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
   <text x="162" y="690" font-size="13" font-weight="700" fill="#3a4256">HTTPS REST</text>
@@ -122,6 +127,7 @@
   <text x="60" y="858" font-size="14" font-weight="700" fill="#172033">Topics</text>
   <text x="60" y="884" font-size="13" fill="#3a4256" font-family="Menlo, monospace">stocks.&lt;sector&gt;.&lt;SYMBOL&gt; (e.g. stocks.tech.AAPL)</text>
   <text x="560" y="884" font-size="13" fill="#3a4256" font-family="Menlo, monospace">alerts.&lt;client_id&gt; (private alerts)</text>
-  <text x="960" y="884" font-size="13" fill="#3a4256" font-family="Menlo, monospace">market.status (feed open / paused)</text>
+  <text x="960" y="884" font-size="13" fill="#3a4256" font-family="Menlo, monospace">signals.&lt;sector&gt;.&lt;SYMBOL&gt;</text>
+  <text x="1260" y="884" font-size="13" fill="#3a4256" font-family="Menlo, monospace">market.status</text>
   <text x="60" y="904" font-size="13" fill="#66708a">Wildcards in subscriptions:  *  = exactly one level,  #  = zero or more levels (last level only).   Orange = publish · Green = deliver · Blue = browser connection</text>
 </svg>
