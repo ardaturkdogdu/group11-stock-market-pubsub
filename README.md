@@ -25,6 +25,7 @@ by topic. Publishers and subscribers never reference each other.
 | Subscriber gateway | WebSocket gateway: one broker subscription per browser | `app/api/ws.py` | Mariya Selin Yazıcı |
 | API | REST endpoints, validation, error format | `app/api/routes.py` | Mariya Selin Yazıcı |
 | UI | Market board, alerts, publisher desk, broker monitor | `static/` | Mariya Selin Yazıcı |
+| Subscriber + publisher | Market analytics: SMA crossover signals (`stocks.#` → `signals.<sector>.<SYMBOL>`) | `app/analytics/`, `static/signals.js` | Emir Hakkı Alıcı |
 
 ## Topics
 
@@ -32,6 +33,7 @@ by topic. Publishers and subscribers never reference each other.
 |---|---|---|
 | `stocks.<sector>.<SYMBOL>` | market feed, analyst desk | browsers, history store, alert service |
 | `alerts.<client_id>` | alert service | that one browser only |
+| `signals.<sector>.<SYMBOL>` | analytics service | browsers that subscribe (`signals.#`, `signals.tech.*`) |
 | `market.status` | market feed (pause / resume) | every browser |
 
 Subscription patterns support `*` (exactly one level) and `#` (zero or more levels, last position only).
@@ -51,10 +53,10 @@ Subscription patterns support `*` (exactly one level) and `#` (zero or more leve
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload        # http://127.0.0.1:8000
-pytest                               # 34 tests
+pytest                               # 41 tests
 ```
 
-Environment variables: `FEED_INTERVAL` (seconds between ticks, default 1.5), `START_FEED` (`0` disables the feed).
+Environment variables: `FEED_INTERVAL` (seconds between ticks, default 1.5), `START_FEED` (`0` disables the feed), `SMA_SHORT` / `SMA_LONG` (analytics windows, default 3 and 8).
 
 ## Deploy (Render)
 
