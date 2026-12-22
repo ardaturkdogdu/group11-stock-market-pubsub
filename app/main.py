@@ -18,6 +18,8 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.analytics import AnalyticsService
+from app.analytics import routes as analytics_routes
 from app.api import errors, routes, ws
 from app.broker import Broker
 from app.publishers import MarketFeed
@@ -34,18 +36,25 @@ class Services:
     feed: MarketFeed
     history: HistorySubscriber
     alerts: AlertService
+    analytics: AnalyticsService
 
 
 def build_services(start_feed: bool = True, interval: float = None, seed=None) -> Services:
     broker = Broker()
     history = HistorySubscriber(broker)
     alerts = AlertService(broker)
+    analytics = AnalyticsService(
+        broker,
+        short=int(os.getenv("SMA_SHORT", "3")),
+        long=int(os.getenv("SMA_LONG", "8")),
+    )
     feed = MarketFeed(broker, interval=interval or float(os.getenv("FEED_INTERVAL", "1.5")), seed=seed)
     history.start()
     alerts.start()
+    analytics.start()
     if start_feed:
         feed.start()
-    return Services(broker=broker, feed=feed, history=history, alerts=alerts)
+    return Services(broker=broker, feed=feed, history=history, alerts=alerts, analytics=analytics)
 
 
 @asynccontextmanager
@@ -65,6 +74,7 @@ app = FastAPI(
 errors.install(app)
 app.include_router(routes.router)
 app.include_router(ws.router)
+app.include_router(analytics_routes.router)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
