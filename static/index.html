@@ -25,6 +25,7 @@
   <button class="tab active" data-tab="market">Market</button>
   <button class="tab" data-tab="alerts">Alerts <span id="alertBadge" class="badge hidden">0</span></button>
   <button class="tab" data-tab="publisher">Publisher desk</button>
+  <button class="tab" data-tab="signals">Signals <span id="signalBadge" class="badge hidden">0</span></button>
   <button class="tab" data-tab="monitor">Broker monitor</button>
 </nav>
 
@@ -118,6 +119,28 @@
     </div>
   </section>
 
+  <!-- SIGNALS (analytics component) -->
+  <section id="tab-signals" class="panel">
+    <div class="grid2">
+      <aside class="card">
+        <h2>Signal subscriptions</h2>
+        <p class="hint">The analytics service subscribes to every price, computes moving averages and publishes a signal to <span class="mono">signals.&lt;sector&gt;.&lt;SYMBOL&gt;</span> when the short average crosses the long one.</p>
+        <h3>Subscribe to signals</h3>
+        <div id="signalToggles" class="chips"></div>
+        <h3>Received signals</h3>
+        <ul id="signalLog" class="log signal-log"></ul>
+      </aside>
+      <div class="card">
+        <div class="card-head"><h2>Indicators per stock</h2><span class="hint" id="analyticsHint">SMA windows …</span></div>
+        <table class="mini">
+          <thead><tr><th>Symbol</th><th class="r">Price</th><th class="r" id="smaShortHead">SMA short</th><th class="r" id="smaLongHead">SMA long</th><th class="r">Volatility</th><th>Trend</th></tr></thead>
+          <tbody id="analyticsBody"></tbody>
+        </table>
+        <p class="hint" id="signalsSent">0 signals published</p>
+      </div>
+    </div>
+  </section>
+
   <!-- MONITOR -->
   <section id="tab-monitor" class="panel">
     <div class="counters">
@@ -149,5 +172,6 @@
 <div id="toasts"></div>
 <footer>Group 11 · Section 1 · <a href="/docs" target="_blank">API docs (Swagger)</a> · <a href="/api/broker/stats" target="_blank">broker stats JSON</a></footer>
 <script src="/static/app.js"></script>
+<script src="/static/signals.js"></script>
 </body>
 </html>

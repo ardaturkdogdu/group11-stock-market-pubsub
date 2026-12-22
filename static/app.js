@@ -104,6 +104,7 @@ function onMessage(m) {
   logMessage(m);
   if (m.topic.startsWith("stocks.")) updateRow(m);
   else if (m.topic.startsWith("alerts.")) onAlert(m);
+  else if (m.topic.startsWith("signals.") && window.onSignal) window.onSignal(m);
   else if (m.topic === "market.status") {
     toast(`Market feed is now ${m.payload.status}`);
     setFeed(m.payload.status === "open");
